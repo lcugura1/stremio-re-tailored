@@ -82,6 +82,34 @@
     }
 }
 
+// In the details pop-up the action row stretches across the whole card
+:global([data-details-modal]) .actions {
+    flex-wrap: nowrap;
+    width: 100%;
+
+    .primary {
+        flex: 1.25 1 0;
+        min-width: max-content;
+        justify-content: center;
+    }
+
+    .secondary {
+        flex: 3 1 0;
+        flex-wrap: nowrap;
+        max-width: none;
+        min-width: 0;
+
+        > * {
+            flex: 1 1 auto;
+            justify-content: space-evenly;
+        }
+
+        > .round {
+            flex: none;
+        }
+    }
+}
+
 @media @desktop-short {
     .actions {
         gap: 0.625rem;
