@@ -1,8 +1,8 @@
 # Installs this customised Stremio interface for the current user and adds a
-# "Stremio (moj)" shortcut to the desktop. Running it again updates the install.
+# "Stremio Re-Tailored" shortcut to the desktop. Running it again updates the install.
 
 param(
-    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'StremioMoj'),
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'StremioReTailored'),
     [string]$ShortcutDir = [Environment]::GetFolderPath('Desktop'),
     # Port of the interface server to stop before replacing its files
     [int]$Port = 11480
@@ -51,14 +51,14 @@ Copy-Item (Join-Path $Source 'desktop') $InstallDir -Recurse
 Get-ChildItem $InstallDir -Recurse -File | Unblock-File
 
 $Launcher = Join-Path $InstallDir 'desktop\start-stremio.ps1'
-$ShortcutPath = Join-Path $ShortcutDir 'Stremio (moj).lnk'
+$ShortcutPath = Join-Path $ShortcutDir 'Stremio Re-Tailored.lnk'
 $WScript = New-Object -ComObject WScript.Shell
 $Shortcut = $WScript.CreateShortcut($ShortcutPath)
 $Shortcut.TargetPath = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $Shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Launcher`""
 $Shortcut.WorkingDirectory = $InstallDir
 $Shortcut.IconLocation = "$Shell,0"
-$Shortcut.Description = 'Stremio 5 s prilagodenim suceljem'
+$Shortcut.Description = 'Stremio Re-Tailored: Stremio 5 s prilagodenim suceljem'
 $Shortcut.Save()
 
 Write-Host ''
@@ -67,4 +67,4 @@ Write-Host "Instalirano u: $InstallDir"
 Write-Host "Precac: $ShortcutPath"
 Write-Host ''
 Write-Host 'Potpuno zatvori Stremio (i iz trake kraj sata: desni klik -> Quit),'
-Write-Host 'pa ga otvori preko precaca "Stremio (moj)".'
+Write-Host 'pa ga otvori preko precaca "Stremio Re-Tailored".'

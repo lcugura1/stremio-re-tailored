@@ -1,4 +1,4 @@
-# Builds the friends' package: dist\Stremio-moj-<version>.zip with the current
+# Builds the friends' package: dist\stremio-re-tailored-<version>.zip with the current
 # production build, the local server, the launcher and the installer.
 # Run 'npx pnpm@11.8.0 run build' first.
 
@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 $Repo = Split-Path $PSScriptRoot -Parent
 $Build = Join-Path $Repo 'build'
 $Dist = Join-Path $Repo 'dist'
-$Name = "Stremio-moj-$Version"
+$Name = "stremio-re-tailored-$Version"
 $Staging = Join-Path $Dist $Name
 $Zip = Join-Path $Dist "$Name.zip"
 

@@ -1,8 +1,8 @@
-STREMIO (MOJ) - prilagodeno sucelje za Stremio 5
-================================================
+STREMIO RE-TAILORED - prilagodeno sucelje za Stremio 5
+=======================================================
 
-Ovo je izgled Stremija u Netflix stilu: gornji izbornik, veci posteri,
-detalji u pop-upu, player s Netflix kontrolama, nove ikone i boje.
+Stremio u Netflix stilu: gornji izbornik, veci posteri, detalji u
+pop-upu, player s Netflix kontrolama, nove ikone i boje.
 Tvoj racun, biblioteka, addoni i "Continue watching" ostaju isti, jer
 sve ide preko tvog Stremio racuna.
 
@@ -23,17 +23,45 @@ INSTALACIJA
 2. Dvaput klikni "Instaliraj.cmd".
    Ako Windows pokaze plavi prozor "Windows protected your PC":
    More info -> Run anyway.
-3. Na radnoj povrsini pojavit ce se precac "Stremio (moj)".
+3. Na radnoj povrsini pojavit ce se precac "Stremio Re-Tailored".
 4. Potpuno zatvori Stremio (i iz trake kraj sata: desni klik -> Quit)
-   i otvori ga preko precaca "Stremio (moj)".
+   i otvori ga preko precaca "Stremio Re-Tailored".
 5. Prijavi se svojim Stremio racunom (samo prvi put).
 
 Raspakiranu mapu nakon instalacije mozes obrisati.
 
 
+PREPORUCENI ADDONI
+------------------
+Za najbolji dozivljaj preporucujem ove addone. U Stremiju otvori
+Addons, potrazi ih po imenu i klikni Install:
+
+- Best of IMDb
+  najbolje ocijenjeni filmovi i serije, po zanru i desetljecu
+- Streaming Catalogs
+  sto je popularno na Netflixu, HBO Maxu, Disney+, Apple TV+...
+  (klikni zupcanik i odaberi servise koje zelis)
+- The Movie Database Addon (TMDB)
+  bogatiji podaci i dodatni katalozi
+- Trakt Tv
+  tvoje Trakt liste, preporuke i watchlist
+- IMDb Ratings
+  IMDb ocjene za filmove i pojedine epizode
+- Watch Next
+  slicni naslovi ispod onoga sto upravo gledas
+- OpenSubtitles v3 i OpenSubtitles
+  titlovi
+
+Ako neki addon ne nades u Stremiju, potrazi ga po imenu na webu.
+
+Svaki addon na pocetnoj stranici doda svoje redove (npr. "Popular -
+Movie"). U Settings -> Interface ih mozes preimenovati u nesto
+citljivije, a istim putem ih mozes i sakriti ili presloziti.
+
+
 KORISTENJE
 ----------
-- Uvijek otvaraj Stremio preko precaca "Stremio (moj)".
+- Uvijek otvaraj Stremio preko precaca "Stremio Re-Tailored".
 - Ako ga otvoris obicno (Start izbornik), dobit ces sluzbeno sucelje.
 - Na TV-u i mobitelu nema promjena: te aplikacije su zasebne.
 
@@ -45,8 +73,8 @@ Preuzmi novi zip, raspakiraj ga i ponovno pokreni "Instaliraj.cmd".
 
 UKLANJANJE
 ----------
-1. Obrisi precac "Stremio (moj)" s radne povrsine.
-2. Obrisi mapu %LOCALAPPDATA%\StremioMoj
+1. Obrisi precac "Stremio Re-Tailored" s radne povrsine.
+2. Obrisi mapu %LOCALAPPDATA%\StremioReTailored
    (upisi to u adresnu traku File Explorera).
 Stremio 5 i tvoj racun ostaju netaknuti.
 
