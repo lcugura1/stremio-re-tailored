@@ -106,6 +106,31 @@
     }
 }
 
+// In the pop-up the panel flows under the info instead of floating on the right
+:global([data-details-modal]) .panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 1;
+    width: auto;
+    margin: 2.5rem 3rem 3rem;
+    border-radius: 0;
+    background-color: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+
+    .header {
+        padding: 0;
+    }
+
+    .body, .sentinel + .body {
+        padding: 1rem 0 0;
+        overflow: visible;
+        mask-image: none;
+    }
+}
+
 @media @mobile {
     .panel {
         display: flow-root;

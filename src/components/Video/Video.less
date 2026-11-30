@@ -154,6 +154,11 @@
                 color: @text-secondary;
             }
         }
+
+        // Episode synopsis, shown only in the details pop-up
+        .overview {
+            display: none;
+        }
     }
 
     .menu-container {
@@ -181,6 +186,52 @@
                 font-weight: 500;
                 color: var(--foreground-color-primary);
             }
+        }
+    }
+}
+
+// Netflix-style episode rows in the details pop-up: big still, title, synopsis
+:global([data-details-modal]) .row {
+    border-bottom: 1px solid color-mix(in srgb, var(--foreground-color-primary) 8%, transparent);
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    .video {
+        grid-template-columns: 13rem minmax(0, 1fr);
+        align-items: start;
+        gap: 1.5rem;
+        padding: 1.25rem 1rem;
+        border-radius: 0.5rem;
+
+        .thumbnail {
+            border-radius: 0.375rem;
+        }
+
+        .info {
+            gap: 0.5rem;
+            padding-top: 0.25rem;
+
+            .title {
+                font-size: 1.0625rem;
+                line-height: 1.4rem;
+                font-weight: 700;
+            }
+
+            .meta > span {
+                font-size: 0.85rem;
+            }
+        }
+
+        .overview {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            font-size: 0.9rem;
+            line-height: 1.35rem;
+            color: @text-secondary;
         }
     }
 }

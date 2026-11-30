@@ -106,3 +106,108 @@
         display: none;
     }
 }
+
+// Netflix-style pop-up (desktop only): a centered card over the dimmed previous page,
+// with the backdrop as a banner and the info and episodes stacked in one scroll
+@modal-top: 2rem;
+@modal-width: 62rem;
+@modal-gutter: 3rem;
+
+.modal-backdrop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(6px);
+    animation: backdrop-enter 0.25s ease-out both;
+}
+
+.details[data-details-modal] {
+    position: absolute;
+    top: calc(@modal-top + var(--safe-area-inset-top));
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    width: min(@modal-width, calc(100% - 4rem));
+    height: auto;
+    margin: 0 auto;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background-color: var(--modal-background-color);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--foreground-color-primary) 6%, transparent),
+        0 2rem 5rem -1rem rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+    animation: modal-enter 0.35s @ease-spring both;
+
+    .close-button {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        background-color: color-mix(in srgb, var(--modal-background-color) 85%, transparent);
+        transition: background-color 0.15s @ease;
+
+        .icon {
+            width: 1.4rem;
+            height: 1.4rem;
+            color: var(--foreground-color-primary);
+        }
+
+        &:hover, &:focus-visible {
+            background-color: color-mix(in srgb, var(--foreground-color-primary) 22%, var(--modal-background-color));
+        }
+    }
+
+    .content {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        animation: none;
+    }
+
+    .hero {
+        position: relative;
+        top: auto;
+        bottom: auto;
+        left: auto;
+        z-index: 1;
+        width: auto;
+        max-width: none;
+        max-height: none;
+        padding: 0 @modal-gutter;
+        margin-top: 13rem;
+        overflow: visible;
+    }
+}
+
+@keyframes backdrop-enter {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(2rem) scale(0.97);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-backdrop, .details[data-details-modal] {
+        animation: none;
+    }
+}

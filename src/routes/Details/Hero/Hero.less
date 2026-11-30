@@ -125,6 +125,64 @@
     }
 }
 
+// Pop-up layout: logo and actions over the banner, then the overview on the
+// left and cast/genres on the right, like Netflix
+:global([data-details-modal]) .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-areas:
+        "logo logo"
+        "actions actions"
+        "still still"
+        "title title"
+        "facts links"
+        "description links"
+        "more links";
+    column-gap: 3rem;
+    align-items: start;
+    min-height: 0;
+
+    .logo {
+        grid-area: logo;
+        margin-bottom: 0;
+    }
+
+    > :last-child {
+        grid-area: actions;
+        margin-top: 1.5rem;
+    }
+
+    .still {
+        grid-area: still;
+    }
+
+    .title {
+        grid-area: title;
+    }
+
+    .facts {
+        grid-area: facts;
+        margin-top: 2rem;
+    }
+
+    .description {
+        grid-area: description;
+    }
+
+    .more {
+        grid-area: more;
+    }
+
+    .links {
+        grid-area: links;
+        margin-top: 2rem;
+    }
+
+    .spacer {
+        display: none;
+    }
+}
+
 @media @desktop and (max-height: 700px) {
     .hero .still {
         display: none;

@@ -54,6 +54,26 @@
     }
 }
 
+// In the pop-up the backdrop is a banner across the top of the card
+:global([data-details-modal]) .background {
+    bottom: auto;
+    height: 30rem;
+    // Fade the banner out so its bottom edge never shows as a hard line
+    mask-image: linear-gradient(180deg, #000000 45%, transparent 100%);
+
+    .image {
+        object-position: center 20%;
+        opacity: 1;
+        transform-origin: center;
+    }
+
+    .tint {
+        background:
+            linear-gradient(0deg, color-mix(in srgb, var(--modal-background-color) 60%, transparent) 0%, transparent 50%),
+            linear-gradient(90deg, color-mix(in srgb, var(--modal-background-color) 75%, transparent) 0%, transparent 55%);
+    }
+}
+
 @media @mobile {
     .background {
         .image {

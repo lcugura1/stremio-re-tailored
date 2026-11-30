@@ -1,10 +1,13 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import Icon from '@stremio/stremio-icons/react';
 import { useGoBack, useNavigateWithOrigin } from 'stremio-router';
+import Button from 'stremio/components/Button';
 import { HorizontalNavBar } from 'stremio/components/NavBar';
+import { useRouteActive } from 'stremio/common/useRouteFocused';
 import DelayedRenderer from 'stremio/components/DelayedRenderer';
 import { useContentGamepadNavigation } from 'stremio/services/GamepadNavigation';
 import { useProfile, withCoreSuspender } from 'stremio/common';
@@ -177,6 +180,24 @@ const Details = () => {
     const originPath = useMemo(() => getStoredOrigin(), [getStoredOrigin]);
     const leave = useGoBack(originPath);
     const { fromVideos, openEpisode } = useEpisodeNavigation();
+    const routeActive = useRouteActive();
+    // On desktop the details open as a Netflix-style pop-up over the previous page
+    const modal = !isMobile;
+
+    useEffect(() => {
+        if (!modal || !routeActive) {
+            return;
+        }
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape' && !event.defaultPrevented) {
+                leave();
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [modal, routeActive, leave]);
 
     const streamsLoading = streamPath === null && metaPath !== null && type === 'movie' && metaLoading;
     const videosVisible = streamPath === null && metaPath !== null && !(type === 'movie' && metaLoading);
@@ -238,96 +259,111 @@ const Details = () => {
     }
 
     return (
-        <div ref={rootRef} className={styles['details']}>
+        <React.Fragment>
             {
-                !isMobile ?
-                    <Background src={metaItem?.background} />
+                modal ?
+                    <div className={styles['modal-backdrop']} onClick={leave} />
                     :
                     null
             }
-            {navBar}
-            <div ref={contentRef} className={styles['content']}>
+            <div ref={rootRef} className={styles['details']} data-details-modal={modal ? '' : undefined}>
                 {
-                    isMobile && metaItem !== null ?
-                        <MetaHeroArt metaItem={metaItem} video={video} hideSpoilers={profile.settings.hideSpoilers} />
+                    modal ?
+                        <Button className={styles['close-button']} title={t('BUTTON_CLOSE')} onClick={leave}>
+                            <Icon className={styles['icon']} name={'close'} />
+                        </Button>
                         :
-                        null
+                        navBar
                 }
-                <div className={styles['hero']}>
-                    <HeroContent
-                        metaPath={metaPath}
-                        meta={details.metaItem}
-                        metaItem={metaItem}
-                        placeholder={streamPath !== null && type !== 'movie' ? 'episode' : 'hero'}
-                        video={video}
-                        libraryItem={details.libraryItem}
-                        ratingInfo={details.ratingInfo}
-                        primary={primary}
-                        actions={actions}
-                        isMobile={isMobile}
-                    />
+                <div ref={contentRef} className={styles['content']}>
+                    {
+                        modal ?
+                            <Background src={metaItem?.background} />
+                            :
+                            null
+                    }
+                    {
+                        isMobile && metaItem !== null ?
+                            <MetaHeroArt metaItem={metaItem} video={video} hideSpoilers={profile.settings.hideSpoilers} />
+                            :
+                            null
+                    }
+                    <div className={styles['hero']}>
+                        <HeroContent
+                            metaPath={metaPath}
+                            meta={details.metaItem}
+                            metaItem={metaItem}
+                            placeholder={streamPath !== null && type !== 'movie' ? 'episode' : 'hero'}
+                            video={video}
+                            libraryItem={details.libraryItem}
+                            ratingInfo={details.ratingInfo}
+                            primary={primary}
+                            actions={actions}
+                            isMobile={isMobile}
+                        />
+                    </div>
+                    {
+                        streamPath !== null ?
+                            <Streams
+                                streams={streams}
+                                video={video}
+                                type={streamPath.type}
+                                canMarkWatched={canMarkWatched}
+                                onEpisodeSearch={onEpisodeSearch}
+                            />
+                            :
+                            null
+                    }
+                    {
+                        streamsLoading ?
+                            <Panel ariaLabel={t('STREAMS')} header={<Placeholder variant={'control'} />}>
+                                <Placeholder variant={'streams'} />
+                            </Panel>
+                            :
+                            null
+                    }
+                    {
+                        videosMounted ?
+                            <Videos
+                                key={metaItem?.id}
+                                hidden={!videosVisible}
+                                metaItem={metaItem}
+                                hideSpoilers={profile.settings.hideSpoilers}
+                                openEpisode={openEpisode}
+                                error={details.metaItem?.content.type === 'Err'}
+                                libraryItem={details.libraryItem}
+                                season={videosSeason}
+                                onSeasonSelect={setSeason}
+                                onToggleNotifications={actions.toggleNotifications}
+                                onMarkVideoWatched={actions.markVideoWatched}
+                                onMarkSeasonWatched={actions.markSeasonWatched}
+                                onEpisodeSearch={onEpisodeSearch}
+                                scrollMemoryRef={scrollMemoryRef}
+                            />
+                            :
+                            null
+                    }
                 </div>
                 {
-                    streamPath !== null ?
-                        <Streams
-                            streams={streams}
-                            video={video}
-                            type={streamPath.type}
-                            canMarkWatched={canMarkWatched}
-                            onEpisodeSearch={onEpisodeSearch}
+                    isMobile && metaItem !== null ?
+                        <Toolbar
+                            inLibrary={metaItem.inLibrary}
+                            onToggleLibrary={actions.toggleLibrary}
+                            watched={metaItem.watched}
+                            onToggleWatched={actions.toggleWatched}
+                            ratingInfo={details.ratingInfo}
                         />
                         :
                         null
                 }
                 {
-                    streamsLoading ?
-                        <Panel ariaLabel={t('STREAMS')} header={<Placeholder variant={'control'} />}>
-                            <Placeholder variant={'streams'} />
-                        </Panel>
-                        :
-                        null
-                }
-                {
-                    videosMounted ?
-                        <Videos
-                            key={metaItem?.id}
-                            hidden={!videosVisible}
-                            metaItem={metaItem}
-                            hideSpoilers={profile.settings.hideSpoilers}
-                            openEpisode={openEpisode}
-                            error={details.metaItem?.content.type === 'Err'}
-                            libraryItem={details.libraryItem}
-                            season={videosSeason}
-                            onSeasonSelect={setSeason}
-                            onToggleNotifications={actions.toggleNotifications}
-                            onMarkVideoWatched={actions.markVideoWatched}
-                            onMarkSeasonWatched={actions.markSeasonWatched}
-                            onEpisodeSearch={onEpisodeSearch}
-                            scrollMemoryRef={scrollMemoryRef}
-                        />
+                    isMobile && metaLoading ?
+                        <Placeholder variant={'dock'} />
                         :
                         null
                 }
             </div>
-            {
-                isMobile && metaItem !== null ?
-                    <Toolbar
-                        inLibrary={metaItem.inLibrary}
-                        onToggleLibrary={actions.toggleLibrary}
-                        watched={metaItem.watched}
-                        onToggleWatched={actions.toggleWatched}
-                        ratingInfo={details.ratingInfo}
-                    />
-                    :
-                    null
-            }
-            {
-                isMobile && metaLoading ?
-                    <Placeholder variant={'dock'} />
-                    :
-                    null
-            }
-        </div>
+        </React.Fragment>
     );
 };
 

@@ -20,6 +20,11 @@
     display: none;
 }
 
+/* Keep the page under a details pop-up visible behind it */
+.routes-container .route-container:not(:last-child):has(+ .route-container:last-child [data-details-modal]) {
+    display: block;
+}
+
 .routes-container .route-container .route-content {
     position: absolute;
     top: 0;

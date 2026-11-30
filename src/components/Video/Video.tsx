@@ -43,7 +43,7 @@ const Video = ({ video, releasedLabel, hideSpoilers, openEpisode, selected, seas
     const { open, closeMenu, labelProps, menuProps } = useRowMenu();
     const rowRef = useRef<HTMLDivElement>(null);
 
-    const { id, title, thumbnail, season, episode, released, upcoming, watched, progress, scheduled, deepLinks } = video;
+    const { id, title, overview, thumbnail, season, episode, released, upcoming, watched, progress, scheduled, deepLinks } = video;
     const hasProgress = typeof progress === 'number' && progress > 0;
     const blurThumbnail = hidesSpoiler(video, hideSpoilers);
     const shouldScroll = selected && (!watched || hasProgress);
@@ -143,10 +143,16 @@ const Video = ({ video, releasedLabel, hideSpoilers, openEpisode, selected, seas
                             null
                     }
                 </div>
+                {
+                    typeof overview === 'string' && overview.length > 0 && !blurThumbnail ?
+                        <div className={styles['overview']}>{overview}</div>
+                        :
+                        null
+                }
             </div>
             {children}
         </Button>
-    ), [selected, watched, title, thumbnail, blurThumbnail, hasProgress, progress, episode, id, releasedLabel, scheduled, minutesLeft, upcoming, t]);
+    ), [selected, watched, title, overview, thumbnail, blurThumbnail, hasProgress, progress, episode, id, releasedLabel, scheduled, minutesLeft, upcoming, t]);
 
     const renderMenu = useCallback(() => (
         <div className={styles['menu']} {...menuProps}>
