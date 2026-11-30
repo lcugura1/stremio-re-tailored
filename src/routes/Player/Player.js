@@ -1117,7 +1117,8 @@ const Player = () => {
                 onMouseDown={onBarMouseDown}
             />
             {
-                player.metaItem?.type === 'Ready' ?
+                // Series open their episodes from the control bar; the edge tab stays for the rest
+                player.metaItem?.type === 'Ready' && !(player.metaItem.content.videos?.length > 0) ?
                     <SideDrawerButton
                         className={classnames(styles['layer'], styles['side-drawer-button-layer'], { [styles['hidden']]: sideDrawerOpen })}
                         onClick={toggleSideDrawer}

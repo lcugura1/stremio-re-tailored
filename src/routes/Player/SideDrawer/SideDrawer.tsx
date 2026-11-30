@@ -30,31 +30,39 @@ const SideDrawer = memo(forwardRef<HTMLDivElement, Props>(({ seriesInfo, classNa
         event.stopPropagation();
     };
 
+    // Series get a focused episode list with its own header; movies and live
+    // channels keep the info panel
+    const episodesOnly = !isEpg && seriesInfo !== null;
+
     return (
-        <div ref={ref} className={classNames(styles['side-drawer'], className)} onMouseDown={onMouseDown}>
-            <div className={styles['close-button']} onClick={closeSideDrawer}>
-                <Icon className={styles['icon']} name={'chevron-forward'} />
-            </div>
+        <div
+            ref={ref}
+            className={classNames(styles['side-drawer'], { [styles['episodes-drawer']]: episodesOnly }, className)}
+            data-episodes-drawer={episodesOnly ? '' : undefined}
+            onMouseDown={onMouseDown}
+        >
             {
-                isEpg ?
-                    <Schedule metaItem={metaItem} />
+                episodesOnly ?
+                    <Episodes videos={metaItem.videos} season={seriesInfo.season} selected={selected} onClose={closeSideDrawer} />
                     :
                     <React.Fragment>
-                        <MetaPreview
-                            className={styles['info']}
-                            name={metaItem.name}
-                            logo={metaItem.logo}
-                            runtime={metaItem.runtime}
-                            releaseInfo={metaItem.releaseInfo}
-                            released={metaItem.released}
-                            description={metaItem.description}
-                            links={links}
-                        />
+                        <div className={styles['close-button']} onClick={closeSideDrawer}>
+                            <Icon className={styles['icon']} name={'chevron-forward'} />
+                        </div>
                         {
-                            seriesInfo !== null ?
-                                <Episodes videos={metaItem.videos} season={seriesInfo.season} selected={selected} />
+                            isEpg ?
+                                <Schedule metaItem={metaItem} />
                                 :
-                                null
+                                <MetaPreview
+                                    className={styles['info']}
+                                    name={metaItem.name}
+                                    logo={metaItem.logo}
+                                    runtime={metaItem.runtime}
+                                    releaseInfo={metaItem.releaseInfo}
+                                    released={metaItem.released}
+                                    description={metaItem.description}
+                                    links={links}
+                                />
                         }
                     </React.Fragment>
             }
