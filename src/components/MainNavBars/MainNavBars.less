@@ -19,6 +19,10 @@
         right: 0;
         left: 0;
         z-index: 1;
+        padding-right: 2rem;
+        background-color: color-mix(in srgb, var(--background-color-primary) 55%, transparent);
+        backdrop-filter: blur(20px) saturate(1.5);
+        box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--foreground-color-primary) 6%, transparent);
     }
 
     .vertical-nav-bar {
@@ -39,8 +43,21 @@
     }
 }
 
+// Netflix-style layout: navigation lives in the top bar, so no sidebar on desktop
+@media only screen and (min-width: (@minimum + 1px)) {
+    .main-nav-bars-container {
+        .vertical-nav-bar {
+            display: none;
+        }
+    }
+}
+
 @media only screen and (max-width: @minimum) {
     .main-nav-bars-container {
+        .horizontal-nav-bar {
+            padding-right: 0;
+        }
+
         .nav-content-container {
             left: 0;
             bottom: var(--vertical-nav-bar-size);

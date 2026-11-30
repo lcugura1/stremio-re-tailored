@@ -29,6 +29,11 @@ const ALL_TABS = [
 const TABS_WITH_ADDONS = [...ALL_TABS];
 const TABS_WITHOUT_ADDONS = ALL_TABS.filter((tab) => tab.id !== 'addons');
 
+// Netflix-style top bar: browsing tabs only, Addons and Settings live in the avatar menu
+const TOP_TABS = ALL_TABS
+    .filter((tab) => tab.id !== 'addons' && tab.id !== 'settings')
+    .map((tab) => tab.id === 'board' ? { ...tab, label: 'Home' } : tab);
+
 let lastShowAddonsTab = true;
 
 const MainNavBars = memo(({ className, route, query, children, backButton = false }: Props) => {
@@ -63,6 +68,8 @@ const MainNavBars = memo(({ className, route, query, children, backButton = fals
                 className={styles['horizontal-nav-bar']}
                 route={route}
                 query={query}
+                tabs={TOP_TABS}
+                selected={navRoute}
                 backButton={backButton}
                 searchBar={true}
                 fullscreenButton={true}

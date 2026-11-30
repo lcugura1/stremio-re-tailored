@@ -80,6 +80,23 @@
                 margin-bottom: 2rem;
             }
         }
+
+        // Rows scroll underneath the glass top bar, like Netflix
+        &:not(.with-spotlight) {
+            .nav-content-container {
+                top: 0;
+            }
+
+            .board-content {
+                padding-top: calc(var(--horizontal-nav-bar-size) + var(--safe-area-inset-top));
+                scroll-padding-top: calc(var(--horizontal-nav-bar-size) + var(--safe-area-inset-top));
+            }
+        }
+
+        // The glass top bar already separates itself from the content
+        &.with-spotlight::after {
+            display: none;
+        }
     }
 
     .board-warning-container {

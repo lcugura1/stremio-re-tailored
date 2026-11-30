@@ -318,3 +318,11 @@ html {
         --bottom-overlay-size: 6rem;
     }
 }
+
+// The sidebar is hidden on desktop (navigation moved to the top bar),
+// so layouts that reserve room for it should reserve nothing
+@media only screen and (min-width: (@minimum + 1px)) {
+    :root {
+        --vertical-nav-bar-size: 0rem;
+    }
+}
