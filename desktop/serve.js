@@ -79,7 +79,15 @@ const proxyToStreamingServer = (req, res, requestedPath) => {
         path: upstreamPath,
         headers: { ...req.headers, host: `${STREAMING_SERVER.host}:${STREAMING_SERVER.port}` },
     }, (upstreamRes) => {
-        const headers = { ...upstreamRes.headers };
+        const headers = {
+            ...upstreamRes.headers,
+            // The streaming server shares this origin with the interface (and its
+            // stored login), and some of its routes relay third-party content. Any
+            // such response opened as a page runs sandboxed in an opaque origin;
+            // fetches, video and subtitles are unaffected by this header.
+            'content-security-policy': 'sandbox',
+            'x-content-type-options': 'nosniff',
+        };
         // Keep the server's own redirects under the prefix the interface uses
         if (typeof headers.location === 'string' && headers.location.startsWith('/')) {
             headers.location = STREAMING_SERVER_PREFIX.slice(0, -1) + headers.location;
