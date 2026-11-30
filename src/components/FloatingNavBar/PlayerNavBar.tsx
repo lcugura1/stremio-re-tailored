@@ -17,10 +17,11 @@ type Props = {
     className?: string;
     title?: string;
     hdrInfo?: HdrInfo;
+    fullscreenButton?: boolean;
     onMouseDown?: React.MouseEventHandler;
 };
 
-const PlayerNavBar = memo(({ className, title, hdrInfo, onMouseDown }: Props) => {
+const PlayerNavBar = memo(({ className, title, hdrInfo, fullscreenButton = true, onMouseDown }: Props) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
@@ -34,7 +35,7 @@ const PlayerNavBar = memo(({ className, title, hdrInfo, onMouseDown }: Props) =>
         <nav className={className} onMouseDown={onMouseDown}>
             <div className={styles['player-nav']}>
                 <div className={styles['player-button']} onClick={onBack}>
-                    <Icon className={styles['player-icon']} name={'chevron-back'} />
+                    <Icon className={styles['player-icon']} name={'arrow-back'} />
                 </div>
                 {title && (
                     <div className={styles['player-title-container']}>
@@ -47,7 +48,7 @@ const PlayerNavBar = memo(({ className, title, hdrInfo, onMouseDown }: Props) =>
                             <Icon className={styles['player-hdr-icon']} name={'hdr'} />
                         </div>
                     )}
-                    {!isIOSPWA && supported && (
+                    {fullscreenButton && !isIOSPWA && supported && (
                         <Button
                             className={styles['player-button']}
                             title={fullscreen ? t('EXIT_FULLSCREEN') : t('ENTER_FULLSCREEN')}

@@ -6,6 +6,7 @@ const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { Button } = require('stremio/components');
 const { useServices } = require('stremio/services');
+const { default: useFullscreen } = require('stremio/common/Fullscreen');
 const SeekBar = require('./SeekBar');
 const VolumeSlider = require('./VolumeSlider');
 const styles = require('./styles');
@@ -20,6 +21,10 @@ const VIDEO_SCALE_ICONS = {
 
 const ControlBar = React.forwardRef(({
     className,
+    title,
+    seekStepSeconds,
+    onSeekBackward,
+    onSeekForward,
     paused,
     time,
     duration,
@@ -63,6 +68,7 @@ const ControlBar = React.forwardRef(({
 }, ref) => {
     const { chromecast } = useServices();
     const platform = usePlatform();
+    const [fullscreen, requestFullscreen, exitFullscreen, , fullscreenSupported] = useFullscreen();
     const [chromecastServiceActive, setChromecastServiceActive] = React.useState(() => chromecast.active);
     const onSubtitlesButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.subtitlesMenuClosePrevented = true;
@@ -159,6 +165,50 @@ const ControlBar = React.forwardRef(({
                     <Icon className={styles['icon']} name={typeof paused !== 'boolean' || paused ? 'play' : 'pause'} />
                 </Button>
                 {
+                    !live && typeof onSeekBackward === 'function' ?
+                        <Button className={classnames(styles['control-bar-button'], styles['seek-button'], { 'disabled': !seekable })} title={`-${seekStepSeconds}s`} tabIndex={-1} onClick={() => onSeekBackward()}>
+                            <Icon className={styles['icon']} name={'seek-backward'} />
+                            <span className={styles['seek-step']}>{seekStepSeconds}</span>
+                        </Button>
+                        :
+                        null
+                }
+                {
+                    !live && typeof onSeekForward === 'function' ?
+                        <Button className={classnames(styles['control-bar-button'], styles['seek-button'], { 'disabled': !seekable })} title={`+${seekStepSeconds}s`} tabIndex={-1} onClick={() => onSeekForward()}>
+                            <Icon className={styles['icon']} name={'seek-forward'} />
+                            <span className={styles['seek-step']}>{seekStepSeconds}</span>
+                        </Button>
+                        :
+                        null
+                }
+                <div className={styles['volume-group']}>
+                    <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof muted !== 'boolean' })} title={muted ? t('PLAYER_UNMUTE') : t('PLAYER_MUTE')} tabIndex={-1} onClick={onMuteButtonClick}>
+                        <Icon
+                            className={styles['icon']}
+                            name={
+                                (typeof muted === 'boolean' && muted) ? 'volume-mute' :
+                                    (volume === null || isNaN(volume)) ? 'volume-off' :
+                                        volume === 0 ? 'volume-mute' :
+                                            volume < 30 ? 'volume-low' :
+                                                volume < 70 ? 'volume-medium' :
+                                                    'volume-high'
+                            }
+                        />
+                    </Button>
+                    {
+                        !platform.isMobile ?
+                            <VolumeSlider
+                                className={styles['volume-slider']}
+                                volume={volume}
+                                muted={muted}
+                                onVolumeChangeRequested={onVolumeChangeRequested}
+                            />
+                            : null
+                    }
+                </div>
+                <div className={styles['title']} title={title ?? undefined}>{title}</div>
+                {
                     nextVideo !== null ?
                         <Button className={classnames(styles['control-bar-button'])} title={t('PLAYER_NEXT_VIDEO')} tabIndex={-1} onClick={onNextVideoButtonClick}>
                             <Icon className={styles['icon']} name={'next'} />
@@ -166,30 +216,6 @@ const ControlBar = React.forwardRef(({
                         :
                         null
                 }
-                <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof muted !== 'boolean' })} title={muted ? t('PLAYER_UNMUTE') : t('PLAYER_MUTE')} tabIndex={-1} onClick={onMuteButtonClick}>
-                    <Icon
-                        className={styles['icon']}
-                        name={
-                            (typeof muted === 'boolean' && muted) ? 'volume-mute' :
-                                (volume === null || isNaN(volume)) ? 'volume-off' :
-                                    volume === 0 ? 'volume-mute' :
-                                        volume < 30 ? 'volume-low' :
-                                            volume < 70 ? 'volume-medium' :
-                                                'volume-high'
-                        }
-                    />
-                </Button>
-                {
-                    !platform.isMobile ?
-                        <VolumeSlider
-                            className={styles['volume-slider']}
-                            volume={volume}
-                            muted={muted}
-                            onVolumeChangeRequested={onVolumeChangeRequested}
-                        />
-                        : null
-                }
-                <div className={styles['spacing']} />
                 <Button className={styles['control-bar-buttons-menu-button']} onClick={onToggleButtonsMenu}>
                     <Icon className={styles['icon']} name={'more-vertical'} />
                 </Button>
@@ -227,6 +253,14 @@ const ControlBar = React.forwardRef(({
                         <Icon className={styles['icon']} name={'more-horizontal'} />
                     </Button>
                 </div>
+                {
+                    fullscreenSupported ?
+                        <Button className={styles['control-bar-button']} title={fullscreen ? t('EXIT_FULLSCREEN') : t('ENTER_FULLSCREEN')} tabIndex={-1} onClick={fullscreen ? exitFullscreen : requestFullscreen}>
+                            <Icon className={styles['icon']} name={fullscreen ? 'minimize' : 'maximize'} />
+                        </Button>
+                        :
+                        null
+                }
             </div>
         </div>
     );
@@ -234,6 +268,10 @@ const ControlBar = React.forwardRef(({
 
 ControlBar.propTypes = {
     className: PropTypes.string,
+    title: PropTypes.string,
+    seekStepSeconds: PropTypes.number,
+    onSeekBackward: PropTypes.func,
+    onSeekForward: PropTypes.func,
     paused: PropTypes.bool,
     time: PropTypes.number,
     duration: PropTypes.number,

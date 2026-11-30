@@ -6,7 +6,9 @@
 
 import React, { forwardRef, memo } from 'react';
 import {
+    ArrowClockwise,
     ArrowCounterClockwise,
+    ArrowLeft,
     ArrowSquareOut,
     Books,
     Broadcast,
@@ -27,6 +29,7 @@ import {
     Eye,
     FilmSlate,
     FilmStrip,
+    Gauge,
     GearSix,
     Globe,
     Heart,
@@ -109,6 +112,12 @@ const ICONS: Record<string, Mapping> = {
     'play': [Play, 'fill'],
     'pause': [Pause, 'fill'],
     'skip-forward': [SkipForward, 'fill'],
+    'next': [SkipForward, 'regular'],
+    'speed': [Gauge, 'regular'],
+    'arrow-back': [ArrowLeft, 'regular'],
+    // Player seek buttons; the step in seconds is drawn over them
+    'seek-backward': [ArrowCounterClockwise, 'regular'],
+    'seek-forward': [ArrowClockwise, 'regular'],
     'search': [MagnifyingGlass, 'bold'],
     'close': [X, 'bold'],
     'add': [Plus, 'bold'],

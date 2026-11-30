@@ -1112,8 +1112,8 @@ const Player = () => {
             </ContextMenu>
             <PlayerNavBar
                 className={classnames(styles['layer'], styles['nav-bar-layer'])}
-                title={player.title !== null ? player.title : ''}
                 hdrInfo={video.state.hdrInfo}
+                fullscreenButton={false}
                 onMouseDown={onBarMouseDown}
             />
             {
@@ -1128,6 +1128,10 @@ const Player = () => {
             <ControlBar
                 ref={controlBarRef}
                 className={classnames(styles['layer'], styles['control-bar-layer'])}
+                title={player.title !== null ? player.title : ''}
+                seekStepSeconds={Math.round(settings.seekTimeDuration / 1000)}
+                onSeekBackward={onSeekPrev}
+                onSeekForward={onSeekNext}
                 paused={video.state.paused}
                 time={keyboardSeekTime ?? video.state.time}
                 duration={video.state.duration}

@@ -12,7 +12,10 @@ declare module 'phosphor-icons' {
         weight?: IconWeight,
     } & RefAttributes<SVGSVGElement>>;
 
+    export const ArrowClockwise: Icon;
     export const ArrowCounterClockwise: Icon;
+    export const ArrowLeft: Icon;
+    export const Gauge: Icon;
     export const ArrowSquareOut: Icon;
     export const Books: Icon;
     export const Broadcast: Icon;

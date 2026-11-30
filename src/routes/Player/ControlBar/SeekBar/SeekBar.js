@@ -28,7 +28,8 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
     const behindLive = live && seekable && Number.isFinite(displayedTime) && maximum - displayedTime > liveTiming.tolerance;
     const currentTime = live && !behindLive ? maximum : displayedTime;
 
-    const [remainingTimeMode,,, toggleRemainingTimeMode] = useBinaryState(false);
+    // Show the time left by default, as Netflix does; clicking still toggles it
+    const [remainingTimeMode,,, toggleRemainingTimeMode] = useBinaryState(true);
     const resetTimeDebounced = React.useCallback(debounce(() => {
         setSeekTime(null);
     }, 1500), []);
@@ -76,17 +77,20 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
     }, []);
     return (
         <div className={classnames(className, styles['seek-bar-container'], { 'active': seekTime !== null })}>
-            <div className={styles['label']}>
-                {
-                    live ?
-                        behindLive ? <span className={styles['live-delay']}>{formatLiveDelay(maximum - displayedTime)}</span> :
-                            <div className={classnames(styles['live-badge-layer'], { [styles['at-live']]: paused === false && !buffering })}>
-                                <div className={styles['live-badge-label']}>{t('PLAYER_LIVE')}</div>
-                            </div>
-                        :
-                        formatTime(currentTime)
-                }
-            </div>
+            {
+                // Only live playback keeps a leading label; hovering the bar shows the time under the pointer
+                live ?
+                    <div className={styles['label']}>
+                        {
+                            behindLive ? <span className={styles['live-delay']}>{formatLiveDelay(maximum - displayedTime)}</span> :
+                                <div className={classnames(styles['live-badge-layer'], { [styles['at-live']]: paused === false && !buffering })}>
+                                    <div className={styles['live-badge-label']}>{t('PLAYER_LIVE')}</div>
+                                </div>
+                        }
+                    </div>
+                    :
+                    null
+            }
             <div ref={sliderRef} className={styles['slider-wrapper']} onMouseMove={onMouseMove} onMouseLeave={onMouseLeave}>
                 <Slider
                     className={classnames(styles['slider'], { 'active': seekTime !== null, [styles['live-slider']]: live })}
