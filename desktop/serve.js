@@ -50,6 +50,24 @@ const log = (line) => {
     }
 };
 
+// Served in place of the build's offline service worker. The interface comes from
+// this machine anyway, and the cached copy kept showing an old build after an
+// update, so this worker clears the caches, unregisters itself and reloads any
+// page the old worker was controlling. Pages it never controlled are left alone,
+// so the app's own registration on each load cannot cause a reload loop.
+const SERVICE_WORKER_KILL_SWITCH = `
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => {
+    event.waitUntil((async () => {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+        await self.registration.unregister();
+        const clients = await self.clients.matchAll({ type: 'window' });
+        clients.forEach((client) => client.navigate(client.url));
+    })());
+});
+`;
+
 const proxyToStreamingServer = (req, res, requestedPath) => {
     // The interface joins '<server url>/' with '/<infoHash>/<index>', so collapse
     // the doubled slash that leaves; the streaming server answers 404 to '//...'
@@ -122,7 +140,13 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    if (req.url.startsWith(STREAMING_SERVER_PREFIX)) {
+    if (new URL(req.url, 'http://localhost').pathname === '/service-worker.js') {
+        res.writeHead(200, {
+            'content-type': 'text/javascript; charset=utf-8',
+            'cache-control': 'no-store',
+        });
+        res.end(SERVICE_WORKER_KILL_SWITCH);
+    } else if (req.url.startsWith(STREAMING_SERVER_PREFIX)) {
         proxyToStreamingServer(req, res, req.url.slice(STREAMING_SERVER_PREFIX.length - 1));
     } else {
         serveStatic(req, res);
