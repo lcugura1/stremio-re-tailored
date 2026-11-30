@@ -2,6 +2,7 @@
 
 const React = require('react');
 const { useNavigate } = require('react-router');
+const { useGoBack } = require('stremio-router');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
@@ -17,9 +18,37 @@ const SearchBar = React.memo(({ className, query, active }) => {
     const navigate = useNavigate();
     const containerRef = React.useRef(null);
     const { inputRef, currentQuery, historyOpen, openHistory, closeHistory, searchHistory, localSearch, onChange, onPaste, onSubmit, onClear } = useNavbarSearch({ query, active, containerRef });
+    const goBack = useGoBack();
     const searchBarOnClick = React.useCallback(() => {
         if (!active) navigate('/search');
     }, [active, navigate]);
+
+    // Dismissing an empty search (a click outside the bar, or Escape) returns to the
+    // page it was opened from instead of leaving an empty search page behind
+    const empty = currentQuery.trim().length === 0 && (typeof query !== 'string' || query.length === 0);
+    React.useEffect(() => {
+        if (!active || !empty) {
+            return;
+        }
+
+        const onPointerDown = (event) => {
+            if (containerRef.current !== null && !containerRef.current.contains(event.target)) {
+                goBack();
+            }
+        };
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape' && !event.defaultPrevented) {
+                goBack();
+            }
+        };
+
+        document.addEventListener('pointerdown', onPointerDown);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.removeEventListener('pointerdown', onPointerDown);
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [active, empty, goBack]);
 
     return (
         <div className={classnames(className, styles['search-bar-container'], { 'active': active })} onClick={searchBarOnClick} ref={containerRef}>
