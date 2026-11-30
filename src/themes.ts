@@ -11,7 +11,8 @@ type CustomTheme = {
     variables: Record<string, string>,
 };
 
-// Near-black charcoal with a cool tint and a warm gold accent, tuned for glass surfaces
+// Near-black charcoal with a cool navy tint and a soft indigo accent that follows the
+// background's hue while staying clear of the green play and yellow IMDb colors
 const midnight: CustomTheme = {
     manifest: {
         id: 'midnight',
@@ -28,12 +29,12 @@ const midnight: CustomTheme = {
         'modal-background-color': 'rgb(14, 18, 27)',
         'modal-backdrop-color': 'rgba(4, 6, 10, 0.6)',
         'drop-shadow-color': 'rgba(0, 0, 0, 0.5)',
-        'accent-background-color': 'rgb(245, 185, 66)',
-        'accent-foreground-color': 'rgb(20, 14, 4)',
+        'accent-background-color': 'rgb(129, 140, 248)',
+        'accent-foreground-color': 'rgb(12, 14, 32)',
         'action-background-color': 'rgb(34, 197, 94)',
         'action-foreground-color': 'rgb(249, 249, 249)',
         'notice-color': 'rgb(250, 204, 21)',
-        'filters-color': 'rgb(245, 185, 66)',
+        'filters-color': 'rgb(129, 140, 248)',
         'success-color': 'rgb(74, 222, 128)',
         'warning-color': 'rgb(251, 146, 60)',
         'danger-color': 'rgb(239, 68, 68)',
