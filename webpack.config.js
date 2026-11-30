@@ -185,7 +185,14 @@ module.exports = (env, argv) => ({
         extensions: ['.tsx', '.ts', '.js', '.json', '.less', '.wasm'],
         alias: {
             'stremio': path.resolve(__dirname, 'src'),
-            'stremio-router': path.resolve(__dirname, 'src', 'router')
+            'stremio-router': path.resolve(__dirname, 'src', 'router'),
+            // Icons are drawn by a Phosphor adapter, which still reaches the original
+            // Stremio icons (brand logos and the like) under 'stremio-icons-original'
+            '@stremio/stremio-icons/react$': path.resolve(__dirname, 'src', 'common', 'Icon'),
+            'stremio-icons-original$': path.resolve(__dirname, 'node_modules', '@stremio', 'stremio-icons', 'react', 'dist', 'index.js'),
+            // Phosphor's ES build under its own name: ts-loader emits require(), which would
+            // pick the CommonJS build, and its bundled typings break under nodenext resolution
+            'phosphor-icons$': path.resolve(__dirname, 'node_modules', '@phosphor-icons', 'react', 'dist', 'index.es.js')
         }
     },
     devServer: {
