@@ -103,27 +103,47 @@ const Videos = ({
         );
     }
 
+    const seasonControl = seasons.length > 1 && !hidden ?
+        <SeasonPicker
+            className={isMobile ? undefined : styles['toolbar-seasons']}
+            options={options}
+            value={selectedSeason}
+            size={isMobile ? 'large' : 'medium'}
+            onSelect={onSeasonSelect}
+        />
+        :
+        options.length === 1 ?
+            <div className={styles['season']}>{options[0].label}</div>
+            :
+            null;
+
+    // Desktop: one Netflix-style row with the heading on the left and search plus
+    // season controls on the right; phones keep the stacked controls
+    const header = isMobile ?
+        seasonControl
+        :
+        <div className={styles['toolbar']}>
+            <div className={styles['heading']}>
+                <h2 className={styles['heading-title']}>{t('EPISODES', { defaultValue: 'Episodes' })}</h2>
+                <span className={styles['heading-count']}>{videos.length}</span>
+            </div>
+            <Search className={styles['toolbar-search']} value={search} placeholder={t('SEARCH_VIDEOS')} onChange={setSearch} />
+            {seasonControl}
+        </div>;
+
     return (
         <Panel
             ariaLabel={t('VIDEOS')}
-            header={
-                seasons.length > 1 && !hidden ?
-                    <SeasonPicker
-                        options={options}
-                        value={selectedSeason}
-                        size={isMobile ? 'large' : 'medium'}
-                        onSelect={onSeasonSelect}
-                    />
-                    :
-                    options.length === 1 ?
-                        <div className={styles['season']}>{options[0].label}</div>
-                        :
-                        null
-            }
+            header={header}
             resetKey={`${metaItem.id}:${selectedSeason}`}
             hidden={hidden}
         >
-            <Search className={styles['search']} value={search} placeholder={t('SEARCH_VIDEOS')} onChange={setSearch} />
+            {
+                isMobile ?
+                    <Search className={styles['search']} value={search} placeholder={t('SEARCH_VIDEOS')} onChange={setSearch} />
+                    :
+                    null
+            }
             {
                 showNotifications ?
                     <Toggle className={styles['notifications']} checked={!libraryItem.state.noNotif} onClick={onToggleNotifications}>

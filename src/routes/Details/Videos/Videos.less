@@ -43,6 +43,57 @@
     color: @text-tertiary;
 }
 
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    overflow: visible;
+
+    .heading {
+        flex: 1;
+        display: flex;
+        align-items: baseline;
+        gap: 0.625rem;
+        min-width: 0;
+
+        .heading-title {
+            font-size: 1.5rem;
+            line-height: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            color: var(--foreground-color-primary);
+        }
+
+        .heading-count {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: @text-tertiary;
+        }
+    }
+
+    .toolbar-search {
+        flex: 0 1 14rem;
+        min-width: 8rem;
+        transition: flex-basis 0.25s @ease;
+
+        &:focus-within {
+            flex-basis: 18rem;
+        }
+    }
+
+    .toolbar-seasons {
+        flex: 0 1 15rem;
+        min-width: 11rem;
+    }
+
+    .season {
+        flex: none;
+        padding: 0 0.25rem;
+    }
+}
+
 @media @mobile {
     .search {
         margin: 0.25rem 0.5rem;
