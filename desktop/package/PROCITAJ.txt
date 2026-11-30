@@ -7,7 +7,7 @@ Tvoj racun, biblioteka, addoni i "Continue watching" ostaju isti, jer
 sve ide preko tvog Stremio racuna.
 
 Neusluzbeni projekt, nije povezan sa Stremiom. Izvorni kod:
-https://github.com/lcugura1/stremio-web/tree/my-tweaks
+https://github.com/lcugura1/stremio-re-tailored/tree/re-tailored
 
 
 STO TI TREBA
@@ -55,7 +55,7 @@ Addons, potrazi ih po imenu i klikni Install:
 Ako neki addon ne nades u Stremiju, potrazi ga po imenu na webu.
 
 Svaki addon na pocetnoj stranici doda svoje redove (npr. "Popular -
-Movie"). U Settings -> Interface ih mozes preimenovati u nesto
+Movie"). U Settings -> Content ih mozes preimenovati u nesto
 citljivije, a istim putem ih mozes i sakriti ili presloziti.
 
 
