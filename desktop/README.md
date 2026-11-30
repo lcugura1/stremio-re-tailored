@@ -138,8 +138,9 @@ TV i mobilne aplikacije su izvorne (Kotlin, Swift) i ne koriste ovo sučelje.
   klik → *Open* više ne zaobilazi provjeru: ide se u System Settings → Privacy &
   Security → *Open Anyway*. Upute to opisuju, uz rezervu `bash <povuci datoteku>` u
   Terminalu.
-- Release: isto kao za Windows, ali kao **pre-release** dok ga netko ne isproba na
-  svom Macu (`--prerelease`, oznaka npr. `re-tailored-mac-vX.Y.Z`).
+- Release: isto kao za Windows, s oznakom `re-tailored-mac-vX.Y.Z` i `--latest=false`,
+  da „Latest” ostane na Windows paketu. Nove promjene u Mac dijelu prvo objavi kao
+  **pre-release** (`--prerelease`) dok ih netko ne isproba na svom Macu.
 
 ### Što je utvrđeno na Macu (Stremio 5.1.28, Apple Silicon, macOS 26)
 
@@ -159,9 +160,11 @@ TV i mobilne aplikacije su izvorne (Kotlin, Swift) i ne koriste ovo sučelje.
 - Izgled u WebKitu provjeren `webkit-snapshot.swift` (početna, Discover, pop-up
   detalja, player): sve se iscrtava kao u Chromiumu.
 
-**Još nije isprobano:** reprodukcija u Mac aplikaciji (mpv kroz `/server/`), panel
-s epizodama u playeru, Intel Mac i starije verzije macOS-a, te Gatekeeper na Macu
-koji zip stvarno preuzme iz preglednika.
+- Reprodukcija u Mac aplikaciji (mpv kroz `/server/`) isprobana je na pravom filmu
+  i radi.
+
+**Još nije isprobano:** panel s epizodama u playeru, Intel Mac i starije verzije
+macOS-a, te Gatekeeper na Macu koji zip stvarno preuzme iz preglednika.
 
 ## Korisni trikovi za testiranje
 
