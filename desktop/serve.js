@@ -38,18 +38,42 @@ const CONTENT_TYPES = {
     '.txt': 'text/plain; charset=utf-8',
 };
 
-const proxyToStreamingServer = (req, res) => {
+// Optional request log for troubleshooting: method, path and status only
+const LOG_PATH = process.env.STREMIO_UI_LOG ?? null;
+const log = (line) => {
+    if (LOG_PATH !== null) {
+        fs.appendFile(LOG_PATH, `${new Date().toISOString()} ${line}\n`, (error) => {
+            if (error) {
+                process.stderr.write(`Could not write ${LOG_PATH}: ${error.message}\n`);
+            }
+        });
+    }
+};
+
+const proxyToStreamingServer = (req, res, requestedPath) => {
+    // The interface joins '<server url>/' with '/<infoHash>/<index>', so collapse
+    // the doubled slash that leaves; the streaming server answers 404 to '//...'
+    const upstreamPath = requestedPath.replace(/^\/{2,}/, '/');
+    log(`${req.method} ${req.url} -> ${upstreamPath} (sent)`);
     const upstream = http.request({
         ...STREAMING_SERVER,
         method: req.method,
-        path: req.url.slice(STREAMING_SERVER_PREFIX.length - 1),
+        path: upstreamPath,
         headers: { ...req.headers, host: `${STREAMING_SERVER.host}:${STREAMING_SERVER.port}` },
     }, (upstreamRes) => {
-        res.writeHead(upstreamRes.statusCode ?? 502, upstreamRes.headers);
+        const headers = { ...upstreamRes.headers };
+        // Keep the server's own redirects under the prefix the interface uses
+        if (typeof headers.location === 'string' && headers.location.startsWith('/')) {
+            headers.location = STREAMING_SERVER_PREFIX.slice(0, -1) + headers.location;
+        }
+
+        log(`${req.method} ${req.url} -> ${upstreamPath} ${upstreamRes.statusCode}`);
+        res.writeHead(upstreamRes.statusCode ?? 502, headers);
         upstreamRes.pipe(res);
     });
 
-    upstream.on('error', () => {
+    upstream.on('error', (error) => {
+        log(`${req.method} ${req.url} -> ${upstreamPath} error ${error.code ?? error.message}`);
         if (!res.headersSent) {
             res.writeHead(502, { 'cache-control': 'no-store' });
         }
@@ -76,7 +100,9 @@ const serveStatic = (req, res) => {
         const target = !error && stats.isDirectory() ? path.join(filePath, 'index.html') : filePath;
         fs.readFile(target, (readError, data) => {
             if (readError) {
-                res.writeHead(404, { 'cache-control': 'no-store' }).end('Not found');
+                // Not part of the interface: an absolute path the streaming server
+                // handed out (a redirect, an HLS playlist entry), so pass it on
+                proxyToStreamingServer(req, res, req.url);
                 return;
             }
 
@@ -97,7 +123,7 @@ const server = http.createServer((req, res) => {
     }
 
     if (req.url.startsWith(STREAMING_SERVER_PREFIX)) {
-        proxyToStreamingServer(req, res);
+        proxyToStreamingServer(req, res, req.url.slice(STREAMING_SERVER_PREFIX.length - 1));
     } else {
         serveStatic(req, res);
     }
