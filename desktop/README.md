@@ -1,8 +1,8 @@
 # Stremio Re-Tailored: desktop postava
 
 Ova mapa spaja prilagođeno sučelje (fork `stremio-web`) sa službenom desktop
-aplikacijom **Stremio 5** i pakira ga za prijatelje. Ovdje je opisano kako je sve
-složeno i zašto, te plan za **macOS verziju**, koja još ne postoji.
+aplikacijom **Stremio 5** za Windows i macOS i pakira ga za prijatelje. Ovdje je
+opisano kako je sve složeno i zašto.
 
 ## Repozitorij
 
@@ -47,9 +47,10 @@ Povlačenje novih Stremio verzija: `git fetch upstream && git merge upstream/dev
 
 ## Kako desktop aplikacija dobiva ovo sučelje
 
-1. **Stremio 5** (Windows: `stremio-shell-ng.exe`, WebView2) prima `--webui-url=<adresa>`
-   i učitava sučelje s te adrese. `stremio-web` s prozorom razgovara preko
-   `chrome.webview`. Stara Qt veza (Stremio 4) je u kodu isključena, pa
+1. **Stremio 5** (Windows: `stremio-shell-ng.exe`, WebView2; macOS: `Stremio.app`,
+   WKWebView) prima `--webui-url=<adresa>` i učitava sučelje s te adrese.
+   `stremio-web` s prozorom razgovara preko `chrome.webview`. Mac aplikacija tu
+   vezu sama ubaci u stranicu, preko wryjevog `window.ipc`. Stara Qt veza (Stremio 4) je u kodu isključena, pa
    **Stremio 4 nije podržan**.
 2. **`serve.js`** (port **11480**, samo `127.0.0.1`, samo ugrađeni Node moduli) radi ovo:
    - poslužuje `build/`;
@@ -73,7 +74,8 @@ Povlačenje novih Stremio verzija: `git fetch upstream && git merge upstream/dev
      aplikacija prikazuje stari build;
    - zapisnik zahtjeva (metoda, putanja, status) piše samo ako je postavljen
      `STREMIO_UI_LOG=<datoteka>`.
-3. **`start-stremio.ps1`** pokreće `serve.js` Stremiovim Nodeom (`stremio-runtime.exe`)
+3. **`start-stremio.ps1`** (Mac: `start-stremio.sh`) pokreće `serve.js` Stremiovim
+   Nodeom (`stremio-runtime.exe`, na Macu `Stremio.app/Contents/MacOS/node`)
    ako već ne radi, pa otvara Stremio s
    `--webui-url=http://127.0.0.1:11480/#/?streamingServerUrl=http%3A%2F%2F127.0.0.1%3A11480%2Fserver%2F`.
    Sučelje loopback `streamingServerUrl` iz adrese primijeni samo
@@ -107,44 +109,59 @@ TV i mobilne aplikacije su izvorne (Kotlin, Swift) i ne koriste ovo sučelje.
   ```
   Bilješke su na hrvatskom. **Torrentio se ne spominje u javnim materijalima.**
 
-## Plan: macOS verzija (još nije napravljena ni testirana)
+## Paket za prijatelje (macOS)
 
-Sučelje i `serve.js` rade i na Macu. Treba napraviti pokretač, instalaciju i
-paket, i sve isprobati na pravom Macu.
+- `desktop/package.sh X.Y.Z` → `dist/stremio-re-tailored-mac-X.Y.Z.zip`, bez source
+  mapa. Upozori ako build nije od trenutnog commita.
+- U zipu su: `build/`, `desktop/{serve.js,start-stremio.sh,install.sh}`,
+  `Instaliraj.command` i `PROCITAJ.txt` (iz `package/mac/`, samo ASCII, kao i za
+  Windows). `zip` čuva izvršna prava, a Archive Utility ih vraća.
+- `install.sh` (`Instaliraj.command` ga pokrene s `--reveal`):
+  - provjeri da je instaliran Stremio 5 (`com.westbridge.stremio5-mac`, s
+    `Contents/MacOS/node`), u `/Applications`, `~/Applications` ili preko Spotlighta;
+  - ugasi postojeći poslužitelj na 11480, ali samo ako je to `node … serve.js`;
+  - zamijeni samo mapu ili aplikaciju koja je prethodna instalacija
+    (`desktop/serve.js`, odnosno naš bundle ID);
+  - kopira u `~/Library/Application Support/StremioReTailored` i makne karantenu;
+  - napravi `~/Applications/Stremio Re-Tailored.app`: bash skripta koja pokrene
+    `start-stremio.sh`, sa Stremiovom ikonom i `LSUIElement` (bez ikone u Docku).
+    Nastaje na samom Macu, pa je Gatekeeper ne provjerava. `~/Applications` umjesto
+    Desktopa jer Terminal za Desktop traži dopuštenje.
 
-1. **Pronađi Stremio 5 za macOS.** Vjerojatno `/Applications/Stremio.app`.
-   - Provjeri ime izvršne datoteke u `Contents/MacOS/`.
-   - Provjeri prima li `--webui-url`, npr.
-     `open -a Stremio --args --webui-url=http://127.0.0.1:11480/`. U Stremiovom
-     GitHub issueu (stremio-web #1512) taj parametar se predlaže upravo za Mac
-     aplikaciju 5.1.x.
-   - Mac aplikacija možda sučelje učitava preko `http://localhost:11470/proxy/d=…`.
-     To ne mijenja našu postavu.
-2. **Node za `serve.js`.** Na Windowsu koristimo Stremiov `stremio-runtime.exe`.
-   Na Macu provjeri nosi li aplikacija svoj Node:
-   `find /Applications/Stremio.app -iname '*node*' -o -iname '*runtime*'`.
-   Ako ne nosi, prijatelji trebaju instalirati Node (`brew install node`), ili treba
-   naći drugo rješenje.
-3. **Pokretač** `desktop/start-stremio.command` (bash/zsh), ista logika kao
-   `start-stremio.ps1`:
-   - ako nitko ne sluša na 11480 (`lsof -iTCP:11480 -sTCP:LISTEN`), pokreni
-     `serve.js` u pozadini (`nohup … &`) i pričekaj da odgovori;
-   - otvori Stremio s istim `--webui-url` (uključujući `streamingServerUrl`);
-   - streaming server je na Macu također `127.0.0.1:11470` (provjeri).
-4. **Instalacija** `desktop/install.command` (+ upute):
-   - kopiraj u `~/Library/Application Support/StremioReTailored`;
-   - makni karantenu: `xattr -dr com.apple.quarantine <mapa>`;
-   - napravi nešto za pokretanje: `.command` na Desktopu ili mali `.app` preko
-     Automatora / `osacompile` s ikonom.
-   - Gatekeeper će blokirati nepotpisanu skriptu s interneta, pa prvo pokretanje
-     ide preko desni klik → *Open*. To treba napisati u upute.
-5. **Izgled u WebKitu.** Sučelje koristi `color-mix`, `:has`, `backdrop-filter`,
-   `scale`/`translate` kao zasebna svojstva i `CompressionStream`. Provjeri glavne
-   ekrane: početnu, pop-up detalja, player i panel s epizodama.
-6. **Paket** `stremio-re-tailored-mac-X.Y.Z.zip`, zaseban od Windows paketa, s
-   uputama na hrvatskom. Objavi ga prvo kao **pre-release**, dok ga netko ne isproba.
-7. **Bez `NO_CORS`** ni bilo kakvog slabljenja zaštite streaming servera. Sve ide
-   kroz isti `serve.js`.
+  Opcije `--install-dir`, `--app-dir` i `--port` služe za testiranje u privremenoj mapi.
+- `start-stremio.sh` je isti kao `start-stremio.ps1`, uz jednu razliku: Stremio dok
+  radi ignorira nove argumente. Ako je već otvoren s našim `--webui-url`, samo ga
+  prikaže. Ako je otvoren sa službenim sučeljem, pita smije li ga zatvoriti
+  (`quit app id "com.westbridge.stremio5-mac"`), pa ga otvori s našim. Greške
+  prikazuje dijalogom, jer radi bez Terminala.
+- Gatekeeper blokira nepotpisani `Instaliraj.command` iz zipa. Na macOS-u 15+ desni
+  klik → *Open* više ne zaobilazi provjeru: ide se u System Settings → Privacy &
+  Security → *Open Anyway*. Upute to opisuju, uz rezervu `bash <povuci datoteku>` u
+  Terminalu.
+- Release: isto kao za Windows, ali kao **pre-release** dok ga netko ne isproba na
+  svom Macu (`--prerelease`, oznaka npr. `re-tailored-mac-vX.Y.Z`).
+
+### Što je utvrđeno na Macu (Stremio 5.1.28, Apple Silicon, macOS 26)
+
+- `/Applications/Stremio.app`, izvršna datoteka `Contents/MacOS/Stremio` (Rust, wry,
+  WKWebView). Opcije: `--webui-url`, `--server-url`, `--start-hidden`, `--hide-splash`.
+- Nosi svoj Node **16.20.2** (`Contents/MacOS/node`) i `server.js`; `serve.js` radi
+  s njim. Streaming server je i ovdje na `127.0.0.1:11470`.
+- **Mac aplikacija sama pokreće streaming server s `NO_CORS=1`** (Windows to ne radi).
+  To je Stremiova odluka, nije naša; mi i dalje idemo kroz `/server/` i ništa ne
+  mijenjamo na serveru. Zato `PROCITAJ.txt` za Mac ne tvrdi da je server „zaštićen”.
+- Aplikacija na adresi sučelja dohvaća `/<SERVER_IPC_KEY>/downloader/getAll`, bez
+  `/server/`. `serve.js` to već prosljeđuje serveru jer nije datoteka sučelja.
+- Podaci WebKita (prijava, postavke) su u
+  `~/Library/WebKit/com.westbridge.stremio5-mac`, po adresi sučelja.
+- WKWebView u običnoj aplikaciji ne podržava service workere, pa gasilica tu ništa ne
+  radi, a ni ne smeta.
+- Izgled u WebKitu provjeren `webkit-snapshot.swift` (početna, Discover, pop-up
+  detalja, player): sve se iscrtava kao u Chromiumu.
+
+**Još nije isprobano:** reprodukcija u Mac aplikaciji (mpv kroz `/server/`), panel
+s epizodama u playeru, Intel Mac i starije verzije macOS-a, te Gatekeeper na Macu
+koji zip stvarno preuzme iz preglednika.
 
 ## Korisni trikovi za testiranje
 
@@ -156,3 +173,7 @@ paket, i sve isprobati na pravom Macu.
   location.hash = '#/player/' + encodeURIComponent(btoa(String.fromCharCode(...buf)));
   ```
 - Kao gost se ne vide sve postavke (npr. *Settings → Content* je vidljiv tek nakon prijave).
+- Izgled u WebKitu bez dopuštenja za snimanje zaslona:
+  `swift desktop/webkit-snapshot.swift <mapa> 'http://127.0.0.1:11480/#/' pocetna`.
+  Prozor je izvan ekrana, pa ga WebKit smatra skrivenim i ne pokreće CSS animacije;
+  skripta ih zato dovrši prije snimke. Inače redovi na početnoj ostaju prozirni.

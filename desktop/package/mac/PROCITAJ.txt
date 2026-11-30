@@ -1,0 +1,112 @@
+STREMIO RE-TAILORED ZA MAC - prilagodeno sucelje za Stremio 5
+==============================================================
+
+Stremio u Netflix stilu: gornji izbornik, veci posteri, detalji u
+pop-upu, player s Netflix kontrolama, nove ikone i boje.
+Tvoj racun, biblioteka, addoni i "Continue watching" ostaju isti, jer
+sve ide preko tvog Stremio racuna.
+
+Neusluzbeni projekt, nije povezan sa Stremiom. Izvorni kod:
+https://github.com/lcugura1/stremio-re-tailored/tree/re-tailored
+
+
+STO TI TREBA
+------------
+- Mac s macOS-om na kojem radi Stremio 5
+- Stremio 5 za Mac: https://www.stremio.com/downloads
+  Premjesti Stremio u mapu Applications i pokreni ga barem jednom.
+  Nista drugo ne treba instalirati.
+
+
+INSTALACIJA
+-----------
+1. Raspakiraj ovaj zip (dvaput klikni na njega). Safari to cesto
+   napravi sam, pa je mapa vec u Downloads.
+2. U raspakiranoj mapi dvaput klikni "Instaliraj.command".
+   Otvorit ce se Terminal i instalacija traje par sekundi.
+3. Ako Mac kaze da ne moze provjeriti "Instaliraj.command"
+   ("Apple could not verify..."), klikni Done, pa:
+   - macOS 15 ili noviji: System Settings -> Privacy & Security,
+     skroz dolje kod "Instaliraj.command was blocked" klikni
+     Open Anyway, upisi lozinku Maca i klikni Open Anyway / Open.
+   - macOS 14 ili stariji: desni klik na "Instaliraj.command" ->
+     Open -> Open.
+   Ako ni to ne ide: otvori Terminal, upisi "bash " (s razmakom na
+   kraju), povuci "Instaliraj.command" u prozor Terminala i stisni
+   Enter.
+4. Kad pise "Gotovo!", Finder ce pokazati novu aplikaciju
+   "Stremio Re-Tailored" (u tvojoj mapi Applications). Povuci je u
+   Dock da ti bude pri ruci.
+5. Otvori "Stremio Re-Tailored". Ako je Stremio vec otvoren sa
+   sluzbenim suceljem, pitat ce te smije li ga zatvoriti i ponovno
+   otvoriti.
+6. Prijavi se svojim Stremio racunom (samo prvi put).
+
+Raspakiranu mapu nakon instalacije mozes obrisati.
+
+
+PREPORUCENI ADDONI
+------------------
+Za najbolji dozivljaj preporucujem ove addone. U Stremiju otvori
+Addons, potrazi ih po imenu i klikni Install:
+
+- Best of IMDb
+  najbolje ocijenjeni filmovi i serije, po zanru i desetljecu
+- Streaming Catalogs
+  sto je popularno na Netflixu, HBO Maxu, Disney+, Apple TV+...
+  (klikni zupcanik i odaberi servise koje zelis)
+- The Movie Database Addon (TMDB)
+  bogatiji podaci i dodatni katalozi
+- Trakt Tv
+  tvoje Trakt liste, preporuke i watchlist
+- IMDb Ratings
+  IMDb ocjene za filmove i pojedine epizode
+- Watch Next
+  slicni naslovi ispod onoga sto upravo gledas
+- OpenSubtitles v3 i OpenSubtitles
+  titlovi
+
+Ako neki addon ne nades u Stremiju, potrazi ga po imenu na webu.
+
+Svaki addon na pocetnoj stranici doda svoje redove (npr. "Popular -
+Movie"). U Settings -> Content ih mozes preimenovati u nesto
+citljivije, a istim putem ih mozes i sakriti ili presloziti.
+
+
+KORISTENJE
+----------
+- Uvijek otvaraj Stremio preko "Stremio Re-Tailored".
+- Ako ga otvoris obicno (Stremio u Applications ili Docku), dobit ces
+  sluzbeno sucelje.
+- Na TV-u i mobitelu nema promjena: te aplikacije su zasebne.
+
+
+NADOGRADNJA
+-----------
+Preuzmi novi zip, raspakiraj ga i ponovno pokreni "Instaliraj.command".
+
+
+UKLANJANJE
+----------
+1. Obrisi aplikaciju "Stremio Re-Tailored" iz mape Applications u
+   svojoj korisnickoj mapi (i iz Docka, ako si je tamo stavio).
+2. U Finderu odaberi Go -> Go to Folder, upisi
+   ~/Library/Application Support/StremioReTailored
+   i obrisi tu mapu.
+Stremio 5 i tvoj racun ostaju netaknuti.
+
+
+STO SE DOGADA U POZADINI
+------------------------
+"Stremio Re-Tailored" pokrene mali lokalni posluzitelj (port 11480,
+samo na tvom racunalu) koji Stremiju posluzuje ovo sucelje, pa otvori
+Stremio 5 s njim. Posluzitelj koristi Node koji dolazi sa Stremiom i
+ostaje raditi u pozadini dok ne ugasis ili restartas Mac.
+
+Sigurnost:
+- Posluzitelj je dostupan samo s tvog racunala, ne s mreze.
+- Stremiov streaming server ostaje postavljen kao i inace; ovaj paket
+  nista na njemu ne iskljucuje niti otvara drugim web stranicama.
+- Prijava ide izravno Stremiu, nigdje drugdje.
+- Pokreces kod od osobe koja ti je poslala ovaj paket, pa ga instaliraj
+  samo ako joj vjerujes.
