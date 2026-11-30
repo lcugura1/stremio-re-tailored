@@ -20,7 +20,7 @@ if (-not (Test-Path $Shell)) {
 }
 
 if (-not (Test-Path (Join-Path $Repo 'build\index.html'))) {
-    throw "No build found. Run 'npx pnpm@11.8.0 run build' in $Repo first."
+    throw "No build found in $Repo\build. Build the interface or reinstall the package."
 }
 
 $Listening = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue

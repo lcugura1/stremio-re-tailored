@@ -1,0 +1,67 @@
+STREMIO (MOJ) - prilagodeno sucelje za Stremio 5
+================================================
+
+Ovo je izgled Stremija u Netflix stilu: gornji izbornik, veci posteri,
+detalji u pop-upu, player s Netflix kontrolama, nove ikone i boje.
+Tvoj racun, biblioteka, addoni i "Continue watching" ostaju isti, jer
+sve ide preko tvog Stremio racuna.
+
+Neusluzbeni projekt, nije povezan sa Stremiom. Izvorni kod:
+https://github.com/lcugura1/stremio-web/tree/my-tweaks
+
+
+STO TI TREBA
+------------
+- Windows 10 ili 11
+- Stremio 5 za Windows: https://www.stremio.com/downloads
+  Nista drugo ne treba instalirati.
+
+
+INSTALACIJA
+-----------
+1. Raspakiraj ovaj zip (desni klik -> Extract All).
+2. Dvaput klikni "Instaliraj.cmd".
+   Ako Windows pokaze plavi prozor "Windows protected your PC":
+   More info -> Run anyway.
+3. Na radnoj povrsini pojavit ce se precac "Stremio (moj)".
+4. Potpuno zatvori Stremio (i iz trake kraj sata: desni klik -> Quit)
+   i otvori ga preko precaca "Stremio (moj)".
+5. Prijavi se svojim Stremio racunom (samo prvi put).
+
+Raspakiranu mapu nakon instalacije mozes obrisati.
+
+
+KORISTENJE
+----------
+- Uvijek otvaraj Stremio preko precaca "Stremio (moj)".
+- Ako ga otvoris obicno (Start izbornik), dobit ces sluzbeno sucelje.
+- Na TV-u i mobitelu nema promjena: te aplikacije su zasebne.
+
+
+NADOGRADNJA
+-----------
+Preuzmi novi zip, raspakiraj ga i ponovno pokreni "Instaliraj.cmd".
+
+
+UKLANJANJE
+----------
+1. Obrisi precac "Stremio (moj)" s radne povrsine.
+2. Obrisi mapu %LOCALAPPDATA%\StremioMoj
+   (upisi to u adresnu traku File Explorera).
+Stremio 5 i tvoj racun ostaju netaknuti.
+
+
+STO SE DOGADA U POZADINI
+------------------------
+Precac pokrene mali lokalni posluzitelj (port 11480, samo na tvom
+racunalu) koji Stremiju posluzuje ovo sucelje, pa otvori Stremio 5 s
+njim. Posluzitelj koristi Node koji dolazi sa Stremiom i ostaje raditi
+u pozadini dok ne ugasis racunalo.
+
+Sigurnost:
+- Posluzitelj je dostupan samo s tvog racunala, ne s mreze.
+- Stremiov streaming server ostaje zasticen kao i inace; nista nije
+  iskljuceno niti otvoreno drugim web stranicama.
+- Prijava ide izravno Stremiu, nigdje drugdje.
+- Pokreces kod od osobe koja ti je poslala ovaj paket, pa ga instaliraj
+  samo ako joj vjerujes.
