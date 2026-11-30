@@ -216,42 +216,56 @@ const ControlBar = React.forwardRef(({
                         :
                         null
                 }
-                <Button className={styles['control-bar-buttons-menu-button']} onClick={onToggleButtonsMenu}>
-                    <Icon className={styles['icon']} name={'more-vertical'} />
+                {/* Only the controls Netflix shows stay on the bar; the rest live in the burger menu */}
+                {
+                    metaItem?.content?.videos?.length > 0 ?
+                        <Button className={styles['control-bar-button']} title={t('EPISODES', { defaultValue: 'Episodes' })} tabIndex={-1} onMouseDown={onVideosButtonMouseDown} onClick={onToggleSideDrawer}>
+                            <Icon className={styles['icon']} name={'episodes'} />
+                        </Button>
+                        :
+                        null
+                }
+                <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(subtitlesTracks) || subtitlesTracks.length === 0 })} tabIndex={-1} onMouseDown={onSubtitlesButtonMouseDown} onClick={onToggleSubtitlesMenu}>
+                    <Icon className={styles['icon']} name={'subtitles'} />
                 </Button>
-                <div className={classnames(styles['control-bar-buttons-menu-container'], { 'open': buttonsMenuOpen })}>
-                    {
-                        statisticsAvailable &&
-                            <Button className={styles['control-bar-button']} tabIndex={-1} onMouseDown={onStatisticsButtonMouseDown} onClick={onToggleStatisticsMenu}>
-                                <Icon className={styles['icon']} name={'network'} />
-                            </Button>
-                    }
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': playbackSpeed === null })} tabIndex={-1} onMouseDown={onSpeedButtonMouseDown} onClick={onToggleSpeedMenu}>
-                        <Icon className={styles['icon']} name={'speed'} />
+                <Button className={classnames(styles['control-bar-button'], { 'disabled': playbackSpeed === null })} tabIndex={-1} onMouseDown={onSpeedButtonMouseDown} onClick={onToggleSpeedMenu}>
+                    <Icon className={styles['icon']} name={'speed'} />
+                </Button>
+                <div className={styles['burger']}>
+                    <Button className={classnames(styles['control-bar-button'], { 'active': buttonsMenuOpen })} title={t('MORE')} tabIndex={-1} onClick={onToggleButtonsMenu}>
+                        <Icon className={styles['icon']} name={'list'} />
                     </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': castButtonDisabled })} tabIndex={-1} onMouseDown={onCastDevicesButtonMouseDown} onClick={onChromecastButtonClick}>
-                        <Icon className={styles['icon']} name={'cast'} />
-                    </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(subtitlesTracks) || subtitlesTracks.length === 0 })} tabIndex={-1} onMouseDown={onSubtitlesButtonMouseDown} onClick={onToggleSubtitlesMenu}>
-                        <Icon className={styles['icon']} name={'subtitles'} />
-                    </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(audioTracks) || audioTracks.length === 0 })} tabIndex={-1} onMouseDown={onAudioButtonMouseDown} onClick={onToggleAudioMenu}>
-                        <Icon className={styles['icon']} name={'audio-tracks'} />
-                    </Button>
-                    {
-                        metaItem?.content?.videos?.length > 0 ?
-                            <Button className={styles['control-bar-button']} tabIndex={-1} onMouseDown={onVideosButtonMouseDown} onClick={onToggleSideDrawer}>
-                                <Icon className={styles['icon']} name={'episodes'} />
-                            </Button>
-                            :
-                            null
-                    }
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': videoScale === null })} title={videoScaleLabel} tabIndex={-1} onClick={onVideoScaleChanged}>
-                        <Icon className={styles['icon']} name={VIDEO_SCALE_ICONS[videoScale || 'contain']} />
-                    </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !stream })} tabIndex={-1} onMouseDown={onOptionsButtonMouseDown} onClick={onToggleOptionsMenu}>
-                        <Icon className={styles['icon']} name={'more-horizontal'} />
-                    </Button>
+                    <div className={classnames(styles['control-bar-buttons-menu-container'], { 'open': buttonsMenuOpen })}>
+                        <Button className={classnames(styles['menu-item'], { 'disabled': !Array.isArray(audioTracks) || audioTracks.length === 0 })} tabIndex={-1} onMouseDown={onAudioButtonMouseDown} onClick={onToggleAudioMenu}>
+                            <Icon className={styles['icon']} name={'audio-tracks'} />
+                            <span className={styles['menu-item-label']}>{t('PLAYER_AUDIO_TRACKS', { defaultValue: 'Audio' })}</span>
+                        </Button>
+                        {
+                            // Only offer casting when it can actually be used
+                            !castButtonDisabled ?
+                                <Button className={styles['menu-item']} tabIndex={-1} onMouseDown={onCastDevicesButtonMouseDown} onClick={onChromecastButtonClick}>
+                                    <Icon className={styles['icon']} name={'cast'} />
+                                    <span className={styles['menu-item-label']}>{t('PLAYER_CAST', { defaultValue: 'Cast' })}</span>
+                                </Button>
+                                :
+                                null
+                        }
+                        <Button className={classnames(styles['menu-item'], { 'disabled': videoScale === null })} tabIndex={-1} onClick={onVideoScaleChanged}>
+                            <Icon className={styles['icon']} name={VIDEO_SCALE_ICONS[videoScale || 'contain']} />
+                            <span className={styles['menu-item-label']}>{`${t('VIDEO_SCALE')} ${videoScaleLabel ?? ''}`}</span>
+                        </Button>
+                        {
+                            statisticsAvailable &&
+                                <Button className={styles['menu-item']} tabIndex={-1} onMouseDown={onStatisticsButtonMouseDown} onClick={onToggleStatisticsMenu}>
+                                    <Icon className={styles['icon']} name={'network'} />
+                                    <span className={styles['menu-item-label']}>{t('PLAYER_STATISTICS')}</span>
+                                </Button>
+                        }
+                        <Button className={classnames(styles['menu-item'], { 'disabled': !stream })} tabIndex={-1} onMouseDown={onOptionsButtonMouseDown} onClick={onToggleOptionsMenu}>
+                            <Icon className={styles['icon']} name={'more-horizontal'} />
+                            <span className={styles['menu-item-label']}>{t('MORE')}</span>
+                        </Button>
+                    </div>
                 </div>
                 {
                     fullscreenSupported ?
