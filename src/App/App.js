@@ -17,6 +17,7 @@ const { default: ShortcutsModal } = require('./ShortcutsModal');
 const { default: GamepadModal } = require('./GamepadModal');
 const { default: ProfileSessionGate } = require('./ProfileSessionGate');
 const { default: useInterfaceScale } = require('./useInterfaceScale');
+const { default: smoothWheelScroll } = require('stremio/common/smoothWheelScroll');
 const styles = require('./styles');
 
 const ProtectedRoutes = withCoreSuspender(Routes);
@@ -82,6 +83,8 @@ const App = () => {
             });
         }
     }, [locationPath, core.transport]);
+
+    React.useEffect(() => smoothWheelScroll(), []);
 
     React.useEffect(() => {
         const onChromecastStateChange = () => {
