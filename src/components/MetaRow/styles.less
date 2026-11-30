@@ -21,28 +21,31 @@
         }
     }
 
-    @media only screen and (max-width: @large) {
-        .hide-from(10, 9);
-    }
+    // One item fewer per row than upstream, for larger posters
+    .hide-from(10, 9);
 
-    @media only screen and (max-width: @normal) {
+    @media only screen and (max-width: @large) {
         .hide-from(9, 8);
     }
 
-    @media only screen and (max-width: @medium) {
+    @media only screen and (max-width: @normal) {
         .hide-from(8, 7);
     }
 
-    @media only screen and (max-width: @small) {
+    @media only screen and (max-width: @medium) {
         .hide-from(7, 6);
     }
 
-    @media only screen and (max-width: @xsmall) {
+    @media only screen and (max-width: @small) {
         .hide-from(6, 5);
     }
 
-    @media only screen and (max-width: @xxsmall) {
+    @media only screen and (max-width: @xsmall) {
         .hide-from(5, 4);
+    }
+
+    @media only screen and (max-width: @xxsmall) {
+        .hide-from(4, 3);
     }
 }
 

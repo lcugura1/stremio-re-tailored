@@ -13,6 +13,8 @@
 }
 
 @play-icon-size: 4rem;
+@poster-radius: 1rem;
+@poster-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
 .meta-item-container {
     position: relative;
@@ -24,7 +26,11 @@
         transition: background-color 100ms ease-out;
 
         .poster-container {
-            box-shadow: 0 0 0 0.2rem var(--foreground-color-primary);
+            translate: 0 -0.4rem;
+            box-shadow:
+                0 0 0 0.15rem var(--accent-background-color),
+                0 0 1.75rem -0.25rem color-mix(in srgb, var(--accent-background-color) 45%, transparent),
+                0 1.25rem 2.5rem -0.75rem rgba(0, 0, 0, 0.7);
 
             .dismiss-icon-layer {
                 opacity: 1;
@@ -32,7 +38,11 @@
             }
 
             .poster-image-layer {
-                transform: scale(1.05);
+                transform: scale(1.08);
+
+                .poster-image {
+                    opacity: 1;
+                }
             }
 
             .play-icon-layer {
@@ -48,6 +58,10 @@
         }
 
         .menu-label-container {
+            opacity: 1;
+        }
+
+        .title-bar-container .title-label {
             opacity: 1;
         }
     }
@@ -97,8 +111,12 @@
         position: relative;
         z-index: 0;
         background-color: var(--surface-background-color);
-        border-radius: var(--border-radius);
-        transition: scale 100ms ease-out;
+        border-radius: @poster-radius;
+        box-shadow: 0 0.5rem 1.25rem -0.75rem rgba(0, 0, 0, 0.6);
+        transition:
+            scale 100ms ease-out,
+            translate 250ms @poster-ease,
+            box-shadow 250ms @poster-ease;
 
         &:global(.poster-change-cursor) {
             .poster-image-layer {
@@ -162,7 +180,7 @@
             flex-direction: row;
             align-items: center;
             justify-content: center;
-            transition: transform 0.1s ease-out;
+            transition: transform 400ms @poster-ease;
 
             .poster-image {
                 flex: none;
@@ -172,6 +190,7 @@
                 object-fit: cover;
                 opacity: 0.9;
                 overflow-clip-margin: unset;
+                transition: opacity 250ms @poster-ease;
             }
 
             .placeholder-icon {
@@ -357,6 +376,8 @@
             font-weight: 600;
             text-align: center;
             color: var(--foreground-color-primary);
+            opacity: 0.8;
+            transition: opacity 250ms @poster-ease;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
@@ -413,6 +434,20 @@
                         color: var(--foreground-color-primary);
                         opacity: 0.8;
                     }
+                }
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .meta-item-container {
+        &:global(.hovered), &:focus-within, &:global(.active), &:global(.selected) {
+            .poster-container {
+                translate: none;
+
+                .poster-image-layer {
+                    transform: none;
                 }
             }
         }
